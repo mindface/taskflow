@@ -2,39 +2,44 @@
   {
     "id":"path1",
     "name":"home",
-    "path":"/"
+    "path":"/",
+    "description":"ホーム"
   },
   {
     "id":"path2",
     "name":"structsmake",
-    "path":"/structsmake"
+    "path":"/structsmake",
+    "description":"後続の処理のために構造体を作成する"
   },
   {
     "id":"path3",
     "name":"tokenizer",
-    "path":"/tokenizer"
+    "path":"/tokenizer",
+    "description":"トークナイザー"
   },
   {
     "id":"path4",
     "name":"memolinker",
-    "path":"/memolinker"
+    "path":"/memolinker",
+    "description":"メモリンク"
   },
   {
     "id":"path5",
     "name":"schedule",
-    "path":"/schedule"
+    "path":"/schedule",
+    "description":"スケジュール"
   },
   {
     "id":"path6",
     "name":"memo",
     "path":"/memo",
-    "description":"メモページ"
+    "description":"メモ"
   },
   {
     "id":"path7",
     "name":"windowchecker",
     "path":"/windowchecker",
-    "description":"ウィンドウチェックページ"
+    "description":"ウィンドウチェック"
   },
   {
     "id":"path8",
@@ -82,7 +87,7 @@
     "id":"path15",
     "name":"dataLibrary",
     "path":"/data-library",
-    "label":"データ管理",
+    "label":"dataLibrary",
     "description":"アップロードしたファイルの表示と記録"
   }
 ]

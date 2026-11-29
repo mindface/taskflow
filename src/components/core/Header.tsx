@@ -187,12 +187,12 @@ function Header() {
 
   return (
     <header className="basic-header mb-4">
-      <ul className="list flex">
+      <ul className="list flex flex-wrap gap-2" role="menubar">
         {paths.map((item) => (
           <li
             key={item.id}
             className={[
-              "item",
+              "item px-2 py-1",
               item.name === (activePage ?? activePath) ? "active" : "",
             ].join(" ")}
           >
