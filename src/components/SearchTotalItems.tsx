@@ -145,7 +145,7 @@ export function SearchTotalItems() {
 
   return (
     <div className="virtual-desktop-view p-4">
-      <div className="mb-4">
+      <div className="mb-4" data-comparison-state>
         <h2 className="text-xl font-bold mb-3">全体検索</h2>
         <ListSearch
           fields={fields}
@@ -252,12 +252,13 @@ export function SearchTotalItems() {
 
         <section className="rounded border border-gray-200 p-4 bg-white">
           <h3 className="font-semibold mb-2">Concepts</h3>
-          <div className="space-y-3">
+          <div className="space-y-3" data-comparison-state>
             <div className="grid gap-2 sm:grid-cols-2">
               <input
                 className="border border-gray-300 rounded px-3 py-2"
                 type="text"
                 placeholder="Concept name"
+                data-comparison-key="concept-name"
                 value={name}
                 onChange={(event) => setName(event.target.value)}
               />
@@ -265,6 +266,7 @@ export function SearchTotalItems() {
                 className="border border-gray-300 rounded px-3 py-2"
                 type="number"
                 placeholder="Note ID"
+                data-comparison-key="concept-note-id"
                 value={noteId ?? ""}
                 onChange={(event) => setNoteId(event.target.value ? Number(event.target.value) : undefined)}
               />
@@ -273,12 +275,14 @@ export function SearchTotalItems() {
               <input
                 className="border border-gray-300 rounded px-3 py-2"
                 placeholder="tag"
+                data-comparison-key="concept-tag"
                 value={tag ?? ""}
                 onChange={(event) => setTag(event.target.value || undefined)}
               />
               <input
                 className="border border-gray-300 rounded px-3 py-2"
                 placeholder="role"
+                data-comparison-key="concept-role"
                 value={role ?? ""}
                 onChange={(event) => setRole(event.target.value || undefined)}
               />
@@ -286,10 +290,16 @@ export function SearchTotalItems() {
             <input
               className="w-full border border-gray-300 rounded px-3 py-2"
               placeholder="Concept keyword"
+              data-comparison-key="concept-keyword"
               value={keyword}
               onChange={(event) => setKeyword(event.target.value)}
             />
-            <button type="button" className="btn" onClick={searchConcepts}>
+            <button
+              type="button"
+              className="btn"
+              data-comparison-search
+              onClick={searchConcepts}
+            >
               Concepts を検索
             </button>
           </div>

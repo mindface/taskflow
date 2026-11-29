@@ -56,11 +56,12 @@ export function SearchMemo() {
     <div className="virtual-desktop-view">
       {loading && <p>Loading...</p>}
       {error && <p className="error">{error}</p>}
-      <div className="search-from pb-2">
+      <div className="search-from pb-2" data-comparison-state>
         <p className="p-2">
           <input
             type="text"
             className="input pb-2"
+            data-comparison-key="name"
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
@@ -77,6 +78,7 @@ export function SearchMemo() {
         <p className="p-2">
           <button
             className="btn"
+            data-comparison-search
             onClick={search}
           >set</button>
         </p>
