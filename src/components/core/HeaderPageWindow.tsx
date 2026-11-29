@@ -19,14 +19,18 @@ import ShareNotes from "../../pages/ShareNotes";
 import ClipboardHistory from "../../pages/ClipboardHistory";
 import SearchTotal from "../../pages/SearchTotal";
 import "../../styles/headerPageWindow.css";
+import type { ComparisonWindowSnapshot } from "./ComparisonRecordsDialog";
 
 type Props = {
+  windowId: string;
   pageName: string;
   title: string;
   stackIndex: number;
   isActive: boolean;
+  initialSnapshot?: ComparisonWindowSnapshot;
   onClose: () => void;
   onFocus: () => void;
+  onSnapshot: (snapshot: ComparisonWindowSnapshot) => void;
 };
 
 type Position = {
@@ -109,26 +113,32 @@ function renderPage(pageName: string) {
 }
 
 export default function HeaderPageWindow({
+  windowId,
   pageName,
   title,
   stackIndex,
   isActive,
+  initialSnapshot,
   onClose,
   onFocus,
+  onSnapshot,
 }: Props) {
   const [position, setPosition] = useState<Position>(() => ({
-    left: WINDOW_MARGIN + stackIndex * 28,
-    top: WINDOW_MARGIN + stackIndex * 28,
+    left: initialSnapshot?.left ?? WINDOW_MARGIN + stackIndex * 28,
+    top: initialSnapshot?.top ?? WINDOW_MARGIN + stackIndex * 28,
   }));
   const [width, setWidth] = useState(() =>
+    initialSnapshot?.width ??
     Math.min(900, Math.max(MIN_WIDTH, window.innerWidth - WINDOW_MARGIN * 2)),
   );
   const [height, setHeight] = useState(() =>
-    Math.min(
-      600,
-      Math.max(MIN_HEIGHT, window.innerHeight - WINDOW_MARGIN * 2),
-    ),
+    initialSnapshot?.height ??
+      Math.min(
+        600,
+        Math.max(MIN_HEIGHT, window.innerHeight - WINDOW_MARGIN * 2),
+      ),
   );
+  const [isDragging, setIsDragging] = useState(false);
   const dragRef = useRef<DragState | null>(null);
   const resizeRef = useRef<ResizeState | null>(null);
   const heightResizeRef = useRef<HeightResizeState | null>(null);
@@ -137,6 +147,10 @@ export default function HeaderPageWindow({
   onCloseRef.current = onClose;
 
   useEffect(() => {
+    if (initialSnapshot) {
+      dialogRef.current?.focus();
+      return;
+    }
     const maxWidth = Math.max(MIN_WIDTH, window.innerWidth - WINDOW_MARGIN * 2);
     const initialWidth = Math.min(900, maxWidth);
     setWidth(initialWidth);
@@ -151,7 +165,75 @@ export default function HeaderPageWindow({
       ),
     });
     dialogRef.current?.focus();
-  }, [pageName]);
+  }, [initialSnapshot, pageName]);
+
+  useEffect(() => {
+    if (!initialSnapshot) return;
+    const root = dialogRef.current?.querySelector<HTMLElement>(
+      ".header-page-window__content",
+    );
+    if (!root) return;
+
+    const fields = root.querySelectorAll<
+      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    >("[data-comparison-key]");
+    for (const savedField of initialSnapshot.pageContent?.formValues ?? []) {
+      const candidates = Array.from(fields);
+      const savedKey =
+        savedField.key ??
+        candidates.find((candidate) => {
+          const label = candidate.closest(".search-field")?.querySelector("label");
+          return (
+            (!(candidate instanceof HTMLSelectElement) &&
+              candidate.placeholder === savedField.label) ||
+            label?.textContent?.trim() === savedField.label
+          );
+        })?.dataset.comparisonKey ??
+        (pageName === "conceptsSearch" ? candidates[0]?.dataset.comparisonKey : undefined);
+      if (!savedKey) continue;
+      const field = candidates.find(
+        (candidate) => candidate.dataset.comparisonKey === savedKey,
+      );
+      if (!field) continue;
+      const prototype =
+        field instanceof HTMLInputElement
+          ? HTMLInputElement.prototype
+          : field instanceof HTMLTextAreaElement
+            ? HTMLTextAreaElement.prototype
+            : HTMLSelectElement.prototype;
+      const valueSetter = Object.getOwnPropertyDescriptor(prototype, "value")?.set;
+      valueSetter?.call(field, savedField.value);
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+      field.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+
+    const searchButtons = root.querySelectorAll<HTMLButtonElement>(
+      "[data-comparison-search]",
+    );
+    if (searchButtons.length > 0) {
+      requestAnimationFrame(() => {
+        searchButtons.forEach((button) => button.click());
+      });
+    }
+  }, [initialSnapshot, pageName]);
+
+  useEffect(() => {
+    onSnapshot({
+      windowId,
+      pageName,
+      left: position.left,
+      top: position.top,
+      width,
+      height,
+      stackOrder: stackIndex,
+      pageContent: {
+        visibleText: "",
+        formValues: [],
+        canvasImages: [],
+        captureWarnings: [],
+      },
+    });
+  }, [windowId, pageName, position, width, height, stackIndex, onSnapshot]);
 
   function startResizingHeight(event: PointerEvent<HTMLButtonElement>) {
     event.preventDefault();
@@ -196,6 +278,7 @@ export default function HeaderPageWindow({
     if ((event.target as HTMLElement).closest("button")) return;
     event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
+    setIsDragging(true);
     dragRef.current = {
       pointerX: event.clientX,
       pointerY: event.clientY,
@@ -243,6 +326,7 @@ export default function HeaderPageWindow({
 
   function finishDragging() {
     dragRef.current = null;
+    setIsDragging(false);
   }
 
   function finishResizing() {
@@ -276,11 +360,12 @@ export default function HeaderPageWindow({
   return (
     <section
       ref={dialogRef}
-      className="header-page-window"
+      className={`header-page-window${isDragging ? " is-dragging" : ""}`}
       role="dialog"
       aria-modal={false}
       aria-label={title}
       tabIndex={-1}
+      data-window-id={windowId}
       onPointerDown={onFocus}
       style={{
         left: position.left,
@@ -302,7 +387,32 @@ export default function HeaderPageWindow({
           ×
         </button>
       </div>
-      <div className="header-page-window__content">{renderPage(pageName)}</div>
+      <div className="header-page-window__content">
+        {initialSnapshot &&
+          ((initialSnapshot.pageContent?.visibleText ?? "") ||
+            (initialSnapshot.pageContent?.canvasImages?.length ?? 0) > 0) && (
+            <details className="mb-4 rounded border border-blue-200 bg-blue-50 p-3">
+              <summary className="cursor-pointer font-medium">
+                記録時のスナップショットを表示
+              </summary>
+              <p className="mt-2 text-xs text-gray-600">
+                以下は保存時点の表示内容です。検索結果は保存済み条件で再検索した現在の結果も表示されます。
+              </p>
+              <pre className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap text-xs">
+                {initialSnapshot.pageContent?.visibleText ?? ""}
+              </pre>
+              {(initialSnapshot.pageContent?.canvasImages ?? []).map((image, index) => (
+                <img
+                  key={`${initialSnapshot.windowId}-restore-${index}`}
+                  className="mt-2 max-h-72 max-w-full rounded border border-gray-200 object-contain"
+                  src={image}
+                  alt={`保存時のCanvas画像 ${index + 1}`}
+                />
+              ))}
+            </details>
+          )}
+        {renderPage(pageName)}
+      </div>
       <button
         type="button"
         className="header-page-window__resize-handle"

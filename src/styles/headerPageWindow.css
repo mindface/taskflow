@@ -14,6 +14,39 @@
   color: var(--color-white);
 }
 
+.comparison-record-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.comparison-record-form > label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.comparison-record-form > label input,
+.comparison-record-form > label textarea {
+  margin-top: 0;
+}
+
+.comparison-record-select {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #1e293b;
+  font-weight: 600;
+  text-align: left;
+}
+
+.comparison-record-select:hover,
+.comparison-record-select[aria-pressed="true"] {
+  color: #2563eb;
+  text-decoration: underline;
+}
+
 .header-page-window-layer {
   position: fixed;
   inset: 0;
@@ -35,6 +68,15 @@
   background: white;
   box-shadow: 0 20px 60px rgb(15 23 42 / 30%);
   pointer-events: auto;
+  transition:
+    left 180ms ease,
+    top 180ms ease,
+    width 180ms ease,
+    height 180ms ease;
+}
+
+.header-page-window.is-dragging {
+  transition: none;
 }
 
 .header-page-window__titlebar {

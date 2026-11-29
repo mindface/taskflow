@@ -27,6 +27,7 @@ export default function ListSearch({
           <label className="block text-sm text-gray-600 mb-1">{field.label}</label>
           <input
             type="text"
+            data-comparison-key={field.key}
             value={field.value}
             placeholder={field.placeholder ?? field.label}
             className="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring focus:border-blue-300"
@@ -38,7 +39,12 @@ export default function ListSearch({
       ))}
       {onSearch && (
         <div>
-          <button type="button" className="btn" onClick={onSearch}>
+          <button
+            type="button"
+            className="btn"
+            data-comparison-search
+            onClick={onSearch}
+          >
             検索
           </button>
         </div>
