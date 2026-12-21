@@ -19,6 +19,8 @@ import ShareNotes from "./pages/ShareNotes";
 import ClipboardHistory from "./pages/ClipboardHistory";
 import SearchTotal from "./pages/SearchTotal";
 import DataLibrary from "./pages/DataLibrary";
+import Issues from "./pages/Issues";
+import NoteTags from "./pages/NoteTags";
 
 import { DataProvider } from "./store/dataBox";
 import { NotesProvider } from "./store/note";
@@ -129,6 +131,18 @@ const dataLibraryRoute = createRoute({
   component: DataLibrary,
 });
 
+const issuesRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/issues",
+  component: Issues,
+});
+
+const noteTagsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/note-tags",
+  component: NoteTags,
+});
+
 const routeTree = rootRoute.addChildren([
   indexRoute,
   structsmakeRoute,
@@ -145,6 +159,8 @@ const routeTree = rootRoute.addChildren([
   clipboardHistoryRoute,
   searchTotalRoute,
   dataLibraryRoute,
+  issuesRoute,
+  noteTagsRoute,
 ]);
 
 export const router = createRouter({ routeTree });

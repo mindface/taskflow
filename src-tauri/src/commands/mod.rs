@@ -9,6 +9,8 @@ pub mod window_view;
 pub mod comparison_records;
 pub mod concept;
 pub mod firestore;
+pub mod note_tags;
 pub mod schedule;
 pub mod search;
 pub mod search_memo;
+pub mod tasks;
