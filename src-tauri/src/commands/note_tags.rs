@@ -64,6 +64,64 @@ pub fn update_note_tags(id: i64, tags: Vec<String>) -> Result<(), String> {
   Ok(())
 }
 
+#[tauri::command]
+pub fn get_note_tags(id: i64) -> Result<Vec<String>, String> {
+  let conn = get_conn()?;
+  let tags_json = conn
+    .query_row(
+      "SELECT tags_json FROM notes WHERE id = ?1",
+      params![id],
+      |row| row.get::<_, String>(0),
+    )
+    .map_err(|error| format!("Get note tags error: {error}"))?;
+  serde_json::from_str(&tags_json).map_err(|error| format!("Parse note tags error: {error}"))
+}
+
+#[tauri::command]
+pub fn create_note_with_tags(
+  title: String,
+  content: String,
+  tags: Vec<String>,
+) -> Result<i64, String> {
+  let tags_json = serde_json::to_string(&normalize_tags(tags))
+    .map_err(|error| format!("Serialize note tags error: {error}"))?;
+  let conn = get_conn()?;
+  let now = Utc::now().to_rfc3339();
+  conn
+    .execute(
+      "INSERT INTO notes (title, content, created_at, updated_at, tags_json)
+       VALUES (?1, ?2, ?3, ?3, ?4)",
+      params![title, content, now, tags_json],
+    )
+    .map_err(|error| format!("Create note with tags error: {error}"))?;
+  Ok(conn.last_insert_rowid())
+}
+
+#[tauri::command]
+pub fn save_note_with_tags(
+  id: i64,
+  title: String,
+  content: String,
+  tags: Vec<String>,
+) -> Result<(), String> {
+  let tags_json = serde_json::to_string(&normalize_tags(tags))
+    .map_err(|error| format!("Serialize note tags error: {error}"))?;
+  let conn = get_conn()?;
+  let now = Utc::now().to_rfc3339();
+  let updated = conn
+    .execute(
+      "UPDATE notes
+       SET title = ?1, content = ?2, tags_json = ?3, updated_at = ?4
+       WHERE id = ?5",
+      params![title, content, tags_json, now, id],
+    )
+    .map_err(|error| format!("Save note with tags error: {error}"))?;
+  if updated == 0 {
+    return Err(format!("Note {id} does not exist"));
+  }
+  Ok(())
+}
+
 fn normalize_tags(tags: Vec<String>) -> Vec<String> {
   let mut normalized = Vec::new();
   for tag in tags {
