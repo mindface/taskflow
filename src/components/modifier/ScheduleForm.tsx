@@ -3,7 +3,6 @@ import { invoke } from "@tauri-apps/api/core"
 import { inputCheckered } from "../../utils/inputCheckered";
 import { Schedule, ScheduleTask } from "../../models/Schedule"
 import ScheduleTaskItem from "./ScheduleTaskItem";
-import DateTimePicker from "./base/DateTimePicker";
 import { formatDateTime } from "../../utils/dayApi";
 import { useUIContext } from "../../store/ui";
 
@@ -22,6 +21,7 @@ export default function ScheduleForm({ stateSchedule, loadListSchedule }: Props)
   const [description, setDescription] = useState("")
   const [createTime, setCreateTime] = useState("")
   const [updateTime, setUpdateTime] = useState("")
+  const [timeType, setTimeType] = useState("text")
 
   const [tasks, setTasks] = useState<ScheduleTask[]>([])
 
@@ -29,7 +29,7 @@ export default function ScheduleForm({ stateSchedule, loadListSchedule }: Props)
   const [taskDetail, setTaskDetail] = useState("")
   const [taskStart, setTaskStart] = useState("")
   const [taskEnd, setTaskEnd] = useState("")
-  const [taskDate, setTaskDate] = useState("")
+  const [taskDate, setTaskDate] = useState(new Date().toISOString().split("T")[0])
 
   useEffect(() => {
     dispatch({
@@ -86,27 +86,36 @@ export default function ScheduleForm({ stateSchedule, loadListSchedule }: Props)
     setTaskDetail("")
     setTaskStart("")
     setTaskEnd("")
-    setTaskDate("")
+    setTaskDate(new Date().toISOString().split("T")[0])
   }
 
   const addTask = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
+    if (!taskDate || !taskStart || !taskEnd) {
+      alert("日付、開始時刻、終了時刻を入力してください");
+      return;
+    }
+    const startDateTime = timeType === "date" ? new Date(`${taskDate}T${taskStart}`) : taskStart;
+    const endDateTime = timeType === "date" ? new Date(`${taskDate}T${taskEnd}`) : taskEnd;
+
+    const taskStartCheck = typeof startDateTime === "object" ? inputDateCheaker(startDateTime.toISOString()) : true;
+    const taskEndCheck = typeof endDateTime === "object" ? inputDateCheaker(endDateTime.toISOString()) : true;
+    if(!taskStartCheck || !taskEndCheck) return
+    console.log("taskStartCheck", taskStartCheck)
+
     const newTask: ScheduleTask = {
       id: 0,
       schedule_id: scheduleId || 0,
       task_id: 0,
       title: taskTitle,
       detail: taskDetail,
-      starttime: taskStart,
-      endtime: taskEnd,
+      starttime: typeof startDateTime === "object" ? startDateTime.toISOString() : startDateTime,
+      endtime: typeof endDateTime === "object" ? endDateTime.toISOString() : endDateTime,
       targetdate: taskDate,
       status: "",
       priority: "",
       elapsed_time: 0,
     }
-    const taskStartCheck = inputDateCheaker(taskStart)
-    const taskEndCheck = inputDateCheaker(taskEnd)
-    if(!taskStartCheck || !taskEndCheck) return
 
     setTasks([...tasks, newTask])
     resetFromHandler("task")
@@ -139,7 +148,6 @@ export default function ScheduleForm({ stateSchedule, loadListSchedule }: Props)
         }))
       })
       console.log("update success")
-
     } catch (error) {
       console.error(error)
       throw("update schedule error")
@@ -217,6 +225,16 @@ export default function ScheduleForm({ stateSchedule, loadListSchedule }: Props)
           })()
         }}
       >
+        <div className="pb-4">
+          <label className="block pb-2" htmlFor="schedule-task-date">日付</label>
+          <input
+            type="date"
+            id="schedule-task-date"
+            className="border p-2"
+            value={taskDate}
+            onChange={(e)=>setTaskDate(e.target.value)}
+          />
+        </div>
         <h2 className="pb-4 text-xl font-bold">
           Create Schedule Model
         </h2>
@@ -273,40 +291,46 @@ export default function ScheduleForm({ stateSchedule, loadListSchedule }: Props)
               />
             </div>
 
-            <div className="pb-4 flex gap-2">
-              <div className="input-box">
-                開始 : 
-                <DateTimePicker
-                  value={new Date(taskStart)}
-                  onChange={(date) => {
-                    if (date) {
-                      setTaskStart(date.toISOString());
-                    }
-                  }}
-                />
-              </div>
 
-              <div className="input-box">
-                終了 : 
-                <DateTimePicker
-                  value={new Date(taskEnd)}
-                  onChange={(date) => {
-                    if (date) {
-                      setTaskEnd(date.toISOString());
-                    }
+            <div className="pb-4 time-selection">
+              <h3 className="title pb-2">時間選択</h3>
+              <label className="block p-2 switch">
+                <input
+                  type="checkbox"
+                  checked={timeType === "date"}
+                  onChange={(e) => {
+                    setTimeType(e.target.checked ? "date" : "text");
+                    setTaskStart("");
+                    setTaskEnd("");
                   }}
                 />
+                <span className="switch-label">{timeType === "date" ? "日付選択" : "時刻選択"}</span>
+              </label>
+              <div className="flex gap-2">
+                <label className="start-time block pb-2">
+                  <span className="block">開始 :</span>
+                  <input
+                    type={timeType === "date" ? "date" : "text"}
+                    className="border p-2"
+                    value={taskStart}
+                    onChange={(e)=>setTaskStart(e.target.value)}
+                  />
+                </label>
+                <label className="end-time">
+                  <span className="block">終了 :</span>
+                  <input
+                    type={timeType === "date" ? "date" : "text"}
+                    className="border p-2"
+                    value={taskEnd}
+                    onChange={(e)=>setTaskEnd(e.target.value)}
+                  />
+                </label>
               </div>
             </div>
 
-            <div className="pb-4 flex gap-2">
-              <input
-                type="date"
-                className="border p-2"
-                value={taskDate}
-                onChange={(e)=>setTaskDate(e.target.value)}
-              />
+            <div className="pb-4">
               <button
+                type="button"
                 onClick={(e: React.MouseEvent<HTMLButtonElement>) => {addTask(e)}}
                 className="bg-green-500 text-white px-4 py-2 rounded"
               >

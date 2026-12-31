@@ -89,5 +89,19 @@
     "path":"/data-library",
     "label":"dataLibrary",
     "description":"アップロードしたファイルの表示と記録"
+  },
+  {
+    "id":"path16",
+    "name":"issues",
+    "path":"/issues",
+    "label":"イシュー",
+    "description":"課題と関連する構成要素の管理"
+  },
+  {
+    "id":"path17",
+    "name":"noteTags",
+    "path":"/note-tags",
+    "label":"メモタグ",
+    "description":"タグでメモを分類して表示"
   }
 ]

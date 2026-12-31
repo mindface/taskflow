@@ -14,6 +14,8 @@ export const pageRoutes = [
   { viewtype: "clipboardHistory", path: "/clipboard-history" },
   { viewtype: "searchTotal", path: "/search-total" },
   { viewtype: "dataLibrary", path: "/data-library" },
+  { viewtype: "issues", path: "/issues" },
+  { viewtype: "noteTags", path: "/note-tags" },
 ] as const;
 
 export type AppViewType = (typeof pageRoutes)[number]["viewtype"];

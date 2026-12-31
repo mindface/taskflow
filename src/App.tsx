@@ -45,35 +45,35 @@ function App() {
       <div
         className={`div-outer p-4 ${backendClass}`}
       >
-          {viewtype} | {isProduction? "本番環境" : "開発環境"} | {import.meta.env.VITE_APP_ENV}
-          <HoverFollow
-            className="app-main-follow" glowClassName="app-main-follow__orb"
-          >
-            <main className="main">
-              <Outlet />
-            </main>
-            <MenuList />
-          </HoverFollow>
-          <Footer />
-          <CoreDialog
-            isOpen={state.isInputConfirmOpen}
-            onClose={() => dispatch({ type: "CANCEL_VIEWTYPE_CHANGE" })}
-            title="入力値の確認"
-          >
-            <div className="p-2">
-              <div className="pb-4">
-                {state.inputCheckLabel}が入力されています。ページを移動してよろしいですか？
-              </div>
-              <div className="flex gap-4">
-                <button onClick={confirmViewtypeChange}>
-                  移動する
-                </button>
-                <button onClick={() => dispatch({ type: "CANCEL_VIEWTYPE_CHANGE" })}>
-                  キャンセル
-                </button>
-              </div>
+        {viewtype} | {isProduction? "本番環境" : "開発環境"} | {import.meta.env.VITE_APP_ENV}
+        <HoverFollow
+          className="app-main-follow" glowClassName="app-main-follow__orb"
+        >
+          <main className="main">
+            <Outlet />
+          </main>
+          <MenuList />
+        </HoverFollow>
+        <Footer />
+        <CoreDialog
+          isOpen={state.isInputConfirmOpen}
+          onClose={() => dispatch({ type: "CANCEL_VIEWTYPE_CHANGE" })}
+          title="入力値の確認"
+        >
+          <div className="p-2">
+            <div className="pb-4">
+              {state.inputCheckLabel}が入力されています。ページを移動してよろしいですか？
             </div>
-          </CoreDialog>
+            <div className="flex gap-4">
+              <button onClick={confirmViewtypeChange}>
+                移動する
+              </button>
+              <button onClick={() => dispatch({ type: "CANCEL_VIEWTYPE_CHANGE" })}>
+                キャンセル
+              </button>
+            </div>
+          </div>
+        </CoreDialog>
       </div>
   );
 }

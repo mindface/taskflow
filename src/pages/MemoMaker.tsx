@@ -28,6 +28,7 @@ export default function MemoMaker() {
   const [viewType, setViewType] = useState("list");
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
+  const [tagsInput, setTagsInput] = useState("");
   const [noteData, setNoteData] = useState<NoteData | null>(null)
   const [noteSearchValues, setNoteSearchValues] = useState<SearchValues>({
     title: "",
@@ -97,11 +98,11 @@ export default function MemoMaker() {
     dispatch({
       type: "SET_INPUT_CHECK_VALUE",
       payload: {
-        value: `${title}${content}`,
-        label: "メモのタイトルまたは本文",
+        value: `${title}${content}${tagsInput}`,
+        label: "メモのタイトル、本文またはタグ",
       },
     });
-  }, [content, dispatch, title]);
+  }, [content, dispatch, tagsInput, title]);
 
   useEffect(() => {
     return () => {
@@ -133,10 +134,14 @@ export default function MemoMaker() {
 
   async function selectNote(id: number) {
     try {
-      const n = await invoke<Note>("get_note", { id });
+      const [n, tags] = await Promise.all([
+        invoke<Note>("get_note", { id }),
+        invoke<string[]>("get_note_tags", { id }),
+      ]);
       setSelectedId(n.id);
       setTitle(n.title);
       setContent(n.content);
+      setTagsInput(tags.join(", "));
       const data = await invoke("get_note_detail", { noteId: id });
       setNoteData(data as NoteData);
     } catch (e) {
@@ -146,7 +151,11 @@ export default function MemoMaker() {
 
   async function createNote() {
     try {
-      const newId = await invoke<number>("add_note", { title: title || "untitled", content: content || "" });
+      const newId = await invoke<number>("create_note_with_tags", {
+        title: title || "untitled",
+        content: content || "",
+        tags: parseTagInput(tagsInput),
+      });
       await loadNotes();
       selectNote(newId);
     } catch (e) {
@@ -157,7 +166,12 @@ export default function MemoMaker() {
   async function saveNote() {
     if (selectedId == null) return;
     try {
-      await invoke("update_note", { id: selectedId, title, content });
+      await invoke("save_note_with_tags", {
+        id: selectedId,
+        title,
+        content,
+        tags: parseTagInput(tagsInput),
+      });
       await loadNotes();
     } catch (e) {
       console.error("update_note error", e);
@@ -171,6 +185,8 @@ export default function MemoMaker() {
       setSelectedId(null);
       setTitle("");
       setContent("");
+      setTagsInput("");
+      setNoteData(null);
       await loadNotes();
     } catch (e) {
       console.error("delete_note error", e);
@@ -217,6 +233,12 @@ export default function MemoMaker() {
     setSelectedId(null);
     setTitle("");
     setContent("");
+    setTagsInput("");
+    setNoteData(null);
+  }
+
+  function parseTagInput(value: string) {
+    return Array.from(new Set(value.split(",").map((tag) => tag.trim()).filter(Boolean)));
   }
 
   const togglePreview = async () => {
@@ -295,6 +317,21 @@ export default function MemoMaker() {
                     </div>
                   )}
                 </div>
+                <label className="flex flex-col gap-1 pb-3 text-sm">
+                  <span className="font-medium">タグ</span>
+                  <input
+                    className="w-full rounded border border-gray-300 px-3 py-2"
+                    value={tagsInput}
+                    onChange={(e) => setTagsInput(e.target.value)}
+                    onKeyDown={(e) => basedInputEvent(e, "blur", () => {
+                      if (selectedId != null) saveNote();
+                    })}
+                    placeholder="カンマ区切りで入力（例: 調査, 改善, Rust）"
+                  />
+                  <span className="text-xs text-gray-500">
+                    複数のタグはカンマで区切ってください。
+                  </span>
+                </label>
               </div>
 
               <textarea
